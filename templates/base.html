@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102f32"><meta name="description" content="A clearer view of your environment. Explore weather and air quality through an interactive sensor dashboard."><title>{% block title %}Atmos · Environmental intelligence{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"><script defer src="{{ url_for('static', filename='app.js') }}"></script></head>
+<body><header class="nav"><a class="brand" href="/" aria-label="Atmos home"><span class="brand-icon">≋</span> atmos<span class="brand-period">.</span></a><nav aria-label="Main navigation"><a href="/#how-it-works">How it works</a><a href="/#sensors">The sensors</a><a class="nav-cta" href="/dashboard">Open dashboard <span class="mini-dot"></span></a></nav></header>
+{% block content %}{% endblock %}
+<footer><a class="brand" href="/">≋ atmos.</a><span>Weather & air quality, in perspective.</span><span>A Raspberry Pi environmental monitoring project</span></footer></body></html>

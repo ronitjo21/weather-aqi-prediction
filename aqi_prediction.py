@@ -208,101 +208,7 @@ def analyze_feature_importance(model, feature_names):
 # ─────────────────────────────────────────────
 # 6. FLASK LIVE STREAM DASHBOARD (Raspberry Pi 5)
 # ─────────────────────────────────────────────
-FLASK_APP = '''
-"""
-Flask Dashboard - runs on Raspberry Pi 5
-Live stream of sensor readings and AQI predictions
-"""
-
-from flask import Flask, render_template, Response, jsonify
-import json
-import time
-import joblib
-import numpy as np
-
-app = Flask(__name__)
-
-# Load trained model and scaler
-model = joblib.load("xgboost_aqi_model.pkl")
-scaler = joblib.load("aqi_scaler.pkl")
-
-def read_live_sensors():
-    """
-    Read real sensors on Pi 5.
-    Returns dict of current sensor values.
-    """
-    # Replace with actual sensor reading code
-    # import Adafruit_DHT, adafruit_bmp280, etc.
-    return {
-        "temperature": 28.5,
-        "humidity": 65.2,
-        "pressure": 1012.3,
-        "gas_ppm": 420.0,
-        "hour": 14
-    }
-
-def predict_aqi(sensor_data):
-    """Run XGBoost prediction on live sensor data."""
-    features = np.array([[
-        sensor_data["temperature"],
-        sensor_data["humidity"],
-        sensor_data["pressure"],
-        sensor_data["gas_ppm"],
-        sensor_data["hour"],
-        # engineered features
-        sensor_data["temperature"] * sensor_data["humidity"] / 100,
-        np.sin(2 * np.pi * sensor_data["hour"] / 24),
-        np.cos(2 * np.pi * sensor_data["hour"] / 24),
-        sensor_data["gas_ppm"],
-        0,
-        sensor_data["pressure"] - 1013.25
-    ]])
-    features_scaled = scaler.transform(features)
-    aqi = model.predict(features_scaled)[0]
-    return round(float(aqi), 1)
-
-def get_aqi_category(aqi):
-    if aqi <= 50: return "Good", "#00e400"
-    elif aqi <= 100: return "Moderate", "#ffff00"
-    elif aqi <= 150: return "Unhealthy for Sensitive Groups", "#ff7e00"
-    elif aqi <= 200: return "Unhealthy", "#ff0000"
-    else: return "Very Unhealthy", "#8f3f97"
-
-@app.route("/")
-def dashboard():
-    return render_template("dashboard.html")
-
-@app.route("/stream")
-def stream():
-    """Server-Sent Events for live dashboard updates."""
-    def generate():
-        while True:
-            sensor_data = read_live_sensors()
-            aqi = predict_aqi(sensor_data)
-            category, color = get_aqi_category(aqi)
-
-            data = {
-                **sensor_data,
-                "aqi": aqi,
-                "category": category,
-                "color": color,
-                "timestamp": time.strftime("%H:%M:%S")
-            }
-            yield f"data: {json.dumps(data)}\\n\\n"
-            time.sleep(5)  # Update every 5 seconds
-
-    return Response(generate(), mimetype="text/event-stream")
-
-@app.route("/current")
-def current():
-    sensor_data = read_live_sensors()
-    aqi = predict_aqi(sensor_data)
-    category, color = get_aqi_category(aqi)
-    return jsonify({**sensor_data, "aqi": aqi, "category": category})
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
-'''
+# The Flask application is maintained in flask_dashboard.py.
 
 
 # ─────────────────────────────────────────────
@@ -346,9 +252,6 @@ if __name__ == "__main__":
     # Feature importance
     analyze_feature_importance(best_model, feature_cols)
 
-    # Save Flask app
-    with open("flask_dashboard.py", "w") as f:
-        f.write(FLASK_APP)
-    print("\nFlask dashboard saved: flask_dashboard.py")
+    # Keep the maintained dashboard application intact.
     print("Run on Raspberry Pi 5: python flask_dashboard.py")
     print("Access at: http://<pi-ip>:5000")
